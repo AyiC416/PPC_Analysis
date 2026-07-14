@@ -63,7 +63,7 @@ function detectReportType(headers) {
   if (H.has("客户搜索词")) return "kw"; // 列检测，存在则归类为此类报表,精准匹配
   if (H.has("推广的商品 SKU-Advertised product SKU") && H.has("推广的商品编号"))
     return "asin";
-  if (H.has("放置")) return "place";
+  if (H.has("广告位分类")) return "place";
   if (H.has("建议预算")) return "budget";
   if (H.has("投放方案编号")) return "tgt"; // 投放方案编号
   return null;
@@ -449,12 +449,12 @@ function parsePlace(rows) {
   });
   const C = {
     camp: getIdx(H, ["广告活动名称"]),
-    place: getIdx(H, ["放置"]),
+    place: getIdx(H, ["放置", "广告位分类"]),
     imp: getIdx(H, ["展示量"]),
     clk: getIdx(H, ["点击量"]),
-    spd: getIdx(H, ["花费"]),
-    sal: getIdx(H, ["7天总销售额"]),
-    ord: getIdx(H, ["7天总订单数"]),
+    spd: getIdx(H, ["花费", "总成本"]),
+    sal: getIdx(H, ["7天总销售额", "销售额"]),
+    ord: getIdx(H, ["7天总订单数", "已售商品数量"]),
   };
   const agg = {};
   for (let i = 1; i < rows.length; i++) {

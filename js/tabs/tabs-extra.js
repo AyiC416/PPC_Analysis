@@ -229,7 +229,7 @@ function renderBudgetTab() {
   });
   document.getElementById("budget-content").innerHTML =
     '<div class="sec-title">💰 预算分析</div><div class="sec-sub">预算利用率 · 建议预算 · 预计错失机会</div>' +
-    camps
+    filteredCamps
       .map(function (e) {
         const camp = e[0],
           b = e[1];
@@ -353,8 +353,17 @@ function renderPlaceTab() {
     );
   });
 
+  // 搜索过滤
+  var filteredCamps = camps;
+  if (placeFilter) {
+    filteredCamps = camps.filter(function (e) {
+      return e[0].toLowerCase().includes(placeFilter.toLowerCase());
+    });
+  }
+
   document.getElementById("place-content").innerHTML =
     '<div class="sec-title">📍 广告位分析</div><div class="sec-sub">三个位置ACOS对比 · 找出最优投放位置</div>' +
+    '<div style="margin-bottom:10px"><input type="text" id="placeQ" placeholder="🔍 搜索活动名称..." value="' + placeFilter + '" onchange="placeFilter=this.value;renderPlaceTab()" style="background:var(--input-bg);border:1px solid var(--border2);color:var(--text);border-radius:5px;padding:4px 9px;font-size:11px;outline:none;font-family:var(--sans);width:200px"></div>' +
     '<div class="place-grid" style="margin-bottom:18px">' +
     ["顶部", "其余", "商品页"]
       .map(function (pl) {
@@ -395,7 +404,7 @@ function renderPlaceTab() {
     '<div class="ai-line info">📋 其余位置 ACOS ' +
     P(global["其余"].acos) +
     "，表现居中，可维持现状</div></div>" +
-    camps
+    filteredCamps
       .map(function (e) {
         const camp = e[0],
           places = e[1];

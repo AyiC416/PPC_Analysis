@@ -22,6 +22,10 @@ const PLACE_KEYS = {
   亚马逊站内搜索结果的其余位置: "其余",
   亚马逊站内的商品页面: "商品页",
   亚马逊站外: "站外",
+  "Top of Search on-Amazon": "顶部",
+  "Detail Page on-Amazon": "商品页",
+  "Other on-Amazon": "其余",
+  "Off Amazon": "站外",
 };
 
 // 广告位图标

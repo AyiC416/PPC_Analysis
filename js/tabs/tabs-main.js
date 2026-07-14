@@ -83,9 +83,9 @@ function renderActionTab() {
           path:
             "广告管理 → 广告活动列表 → 找到「" +
             camp +
-            "」→ 点击活动名称 → 顶部「广告位」标签页",
+            "」→ 点击活动名称 → 广告组 → 关键词/投放列表",
           action:
-            "找到「商品页面」行 → 将「调整竞价」设为 <b>-99%</b>（或输入 -99 以接近屏蔽该位置）",
+            "调整各个投放的基础竞价，再回到广告活动-竞价调整，拉高除商品页之外的位置加价",
           effect:
             "每日节省约 " +
             M(page.spend / 30) +
@@ -537,7 +537,7 @@ function renderOverview() {
         );
       })
       .join("") +
-    '</div>' +
+    "</div>" +
     // ── 商品表现（可滚动） ──
     (DB.asin
       ? '<div style="font-size:12px;font-weight:700;margin-bottom:9px">商品表现</div>' +
@@ -793,17 +793,29 @@ function renderCampsTab() {
     (totalPages <= 1
       ? ""
       : '<div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px">' +
-        '<span style="font-size:10px;color:var(--text3);margin-right:8px">共 ' + camps.length + ' 个活动 / ' + totalPages + ' 页</span>' +
-        '<button onclick="campPage=' + (campPage - 1) + ';renderCampsTab()" ' +
+        '<span style="font-size:10px;color:var(--text3);margin-right:8px">共 ' +
+        camps.length +
+        " 个活动 / " +
+        totalPages +
+        " 页</span>" +
+        '<button onclick="campPage=' +
+        (campPage - 1) +
+        ';renderCampsTab()" ' +
         (campPage <= 1 ? "disabled" : "") +
         ' style="padding:3px 10px;border:1px solid var(--border2);background:var(--surface2);color:' +
         (campPage <= 1 ? "var(--text3)" : "var(--accent)") +
         ';border-radius:4px;cursor:pointer;font-size:11px;font-family:var(--sans)">◀ 上一页</button>' +
-        '<span style="font-size:11px;color:var(--text2);margin:0 8px;font-family:var(--mono)">' + campPage + ' / ' + totalPages + '</span>' +
-        '<button onclick="campPage=' + (campPage + 1) + ';renderCampsTab()" ' +
+        '<span style="font-size:11px;color:var(--text2);margin:0 8px;font-family:var(--mono)">' +
+        campPage +
+        " / " +
+        totalPages +
+        "</span>" +
+        '<button onclick="campPage=' +
+        (campPage + 1) +
+        ';renderCampsTab()" ' +
         (campPage >= totalPages ? "disabled" : "") +
         ' style="padding:3px 10px;border:1px solid var(--border2);background:var(--surface2);color:' +
         (campPage >= totalPages ? "var(--text3)" : "var(--accent)") +
         ';border-radius:4px;cursor:pointer;font-size:11px;font-family:var(--sans)">下一页 ▶</button>' +
-        '</div>')
+        "</div>");
 }

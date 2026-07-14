@@ -27,6 +27,7 @@ let arKwQ = "";
 let arExpIdx = null;
 let arExpandedParents = {}; // 父ASIN展开状态
 let arReportPage = 1; // ASIN报告关键词表分页
+let placeFilter = ""; // 广告位活动搜索
 let tgtTagFilter = "全部"; // ← 加这行
 
 // ── AI 状态 ──
