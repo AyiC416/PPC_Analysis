@@ -26,6 +26,17 @@ function renderTgtTab() {
     });
   }
 
+  // ── 投放分页（每组独立切片，共用页码） ──
+  var PAGE = 25;
+  var allCounts = [auto.length, asinT.length, manual.length];
+  var maxTotal = Math.max.apply(null, allCounts);
+  var totalPages = Math.ceil(maxTotal / PAGE) || 1;
+  if (tgtPage > totalPages) tgtPage = totalPages;
+  if (tgtPage < 1) tgtPage = 1;
+  auto   = auto.slice((tgtPage - 1) * PAGE, tgtPage * PAGE);
+  asinT  = asinT.slice((tgtPage - 1) * PAGE, tgtPage * PAGE);
+  manual = manual.slice((tgtPage - 1) * PAGE, tgtPage * PAGE);
+
   var rowH = function (t) {
     const av = t.acos <= 0 ? "—" : t.acos > 9 ? "∞" : P(t.acos);
     const isGood = t.tag.includes("🔥") || t.tag.includes("✅");
@@ -107,7 +118,24 @@ function renderTgtTab() {
     "</div>" +
     secH("🤖 自动投放类型", auto) +
     secH("📦 ASIN/类目定向", asinT) +
-    secH("🔑 手动关键词投放", manual);
+    secH("🔑 手动关键词投放", manual) +
+    // ── 投放分页条 ──
+    (totalPages <= 1
+      ? ""
+      : '<div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px">' +
+        '<span style="font-size:10px;color:var(--text3);margin-right:8px">每组最多 ' + maxTotal + ' 条 / ' + totalPages + ' 页</span>' +
+        '<button onclick="tgtPage=' + (tgtPage - 1) + ';renderTgtTab()" ' +
+        (tgtPage <= 1 ? "disabled" : "") +
+        ' style="padding:3px 10px;border:1px solid var(--border2);background:var(--surface2);color:' +
+        (tgtPage <= 1 ? "var(--text3)" : "var(--accent)") +
+        ';border-radius:4px;cursor:pointer;font-size:11px;font-family:var(--sans)">◀ 上一页</button>' +
+        '<span style="font-size:11px;color:var(--text2);margin:0 8px;font-family:var(--mono)">' + tgtPage + ' / ' + totalPages + '</span>' +
+        '<button onclick="tgtPage=' + (tgtPage + 1) + ';renderTgtTab()" ' +
+        (tgtPage >= totalPages ? "disabled" : "") +
+        ' style="padding:3px 10px;border:1px solid var(--border2);background:var(--surface2);color:' +
+        (tgtPage >= totalPages ? "var(--text3)" : "var(--accent)") +
+        ';border-radius:4px;cursor:pointer;font-size:11px;font-family:var(--sans)">下一页 ▶</button>' +
+        '</div>');
 }
 
 // ════════════════ ASIN TAB ═══════════════════
@@ -465,6 +493,7 @@ function buildAsinKwData() {
           matchTypes: new Set(),
           camps: new Set(),
           isMixed: asins.length > 1,
+          asins: Array.from(asins),
         };
       const r = d.kwMap[key];
       r.spend += k.spend;
@@ -513,7 +542,7 @@ function buildAsinKwData() {
           matchTypes: Array.from(r.matchTypes),
           camps: Array.from(r.camps),
           isMixed: r.isMixed,
-          asins: Array.from(new Set(asins)),
+          asins: r.asins,
         };
       })
       .sort(function (a, b) {

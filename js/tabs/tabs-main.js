@@ -569,12 +569,19 @@ function renderCampsTab() {
     return b.stats.spend - a.stats.spend;
   });
 
+  // ── 分页 ──
+  var PAGE = 25;
+  var totalPages = Math.ceil(camps.length / PAGE) || 1;
+  if (campPage > totalPages) campPage = totalPages;
+  if (campPage < 1) campPage = 1;
+  var pageCamps = camps.slice((campPage - 1) * PAGE, campPage * PAGE);
+
   document.getElementById("camps-content").innerHTML =
     '<div class="sec-title">🏕 广告活动分析</div>' +
     '<div class="sec-sub">' +
     camps.length +
     "个广告活动 · 点击展开查看建议</div>" +
-    camps
+    pageCamps
       .map(function (c) {
         const s = c.stats,
           a = s.acos,
@@ -776,5 +783,22 @@ function renderCampsTab() {
           "</div></div></div>"
         );
       })
-      .join("");
+      .join("") +
+    // ── 活动分页条 ──
+    (totalPages <= 1
+      ? ""
+      : '<div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px">' +
+        '<span style="font-size:10px;color:var(--text3);margin-right:8px">共 ' + camps.length + ' 个活动 / ' + totalPages + ' 页</span>' +
+        '<button onclick="campPage=' + (campPage - 1) + ';renderCampsTab()" ' +
+        (campPage <= 1 ? "disabled" : "") +
+        ' style="padding:3px 10px;border:1px solid var(--border2);background:var(--surface2);color:' +
+        (campPage <= 1 ? "var(--text3)" : "var(--accent)") +
+        ';border-radius:4px;cursor:pointer;font-size:11px;font-family:var(--sans)">◀ 上一页</button>' +
+        '<span style="font-size:11px;color:var(--text2);margin:0 8px;font-family:var(--mono)">' + campPage + ' / ' + totalPages + '</span>' +
+        '<button onclick="campPage=' + (campPage + 1) + ';renderCampsTab()" ' +
+        (campPage >= totalPages ? "disabled" : "") +
+        ' style="padding:3px 10px;border:1px solid var(--border2);background:var(--surface2);color:' +
+        (campPage >= totalPages ? "var(--text3)" : "var(--accent)") +
+        ';border-radius:4px;cursor:pointer;font-size:11px;font-family:var(--sans)">下一页 ▶</button>' +
+        '</div>')
 }

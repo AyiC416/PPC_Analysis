@@ -345,7 +345,9 @@ function kwCardHTML(r, idx) {
   const allAsins = Array.from(new Set(Object.keys(asinSkuMap)));
 
   const myAsins = kwAsins(r);
-  const asinBadges = myAsins
+  var asinShow = myAsins.slice(0, 5);
+  var asinMore = myAsins.length > 5 ? ' ...等' + myAsins.length + '个' : '';
+  const asinBadges = asinShow
     .map(function (a) {
       const ci = allAsins.indexOf(a);
       const col = ASIN_COLORS[ci >= 0 ? ci % ASIN_COLORS.length : 0];
@@ -410,12 +412,12 @@ function kwCardHTML(r, idx) {
                 "</div>"
               );
             })
-            .join("") +
+            .join("") + asinMore +
           "</div>"
         : "") +
       (myAsins.length
         ? '<div style="margin-top:8px;display:flex;gap:5px;flex-wrap:wrap;align-items:center"><span style="font-size:10px;color:var(--text3)">推广商品：</span>' +
-          myAsins
+          asinShow
             .map(function (a) {
               const ci = allAsins.indexOf(a);
               const col = ASIN_COLORS[ci >= 0 ? ci % ASIN_COLORS.length : 0];
@@ -528,7 +530,7 @@ function kwCardHTML(r, idx) {
     copyBtn(r.keyword) +
     matchH(r.matchType) +
     srcH +
-    asinBadges +
+    asinBadges + asinMore +
     '</div><div style="display:flex;gap:4px;align-items:center">' +
     (r.tag ? tagH(r.tag) : "") +
     '<span style="font-size:10px;color:var(--text3);background:var(--surface2);padding:1px 6px;border-radius:4px;border:1px solid var(--border)">' +
@@ -544,7 +546,7 @@ function kwCardHTML(r, idx) {
       { l: "花费", v: M(r.spend), c: "var(--red)" },
       { l: "销售", v: M(r.sales), c: "var(--green)" },
       {
-        l: "订单",
+        l: "销量",
         v: r.orders,
         c: r.orders > 0 ? "var(--accent)" : "var(--text3)",
       },
