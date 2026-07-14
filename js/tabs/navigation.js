@@ -14,10 +14,10 @@ function showTab(t, btn) {
 }
 
 function goCamp(name) {
-  selCamp = name; selAdg = null; kwTag = '全部'; kwExpIdx = null;
+  selCamp = name; selAdg = null; kwTag = '全部'; kwExpIdx = null; kwPage = 1;
   renderSidebar();
   showTab('keywords', document.querySelector('.hdr-nav .hdr-tab:nth-child(4)'));
   renderKwTab();
 }
 
-function goAdg(adg) { selAdg = adg; kwTag = '全部'; kwExpIdx = null; renderKwTab(); }
+function goAdg(adg) { selAdg = adg; kwTag = '全部'; kwExpIdx = null; kwPage = 1; renderKwTab(); }

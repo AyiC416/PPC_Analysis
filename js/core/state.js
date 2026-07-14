@@ -14,6 +14,8 @@ let selAdg = null; // 当前选中的广告组
 let kwView = "agg"; // 搜索词视图: 'agg' | 'detail'
 let kwTag = "全部"; // 搜索词标签筛选
 let kwExpIdx = null; // 展开的搜索词索引
+let kwPage = 1; // 搜索词分页-当前页码
+let kwPageSize = 50; // 搜索词分页-每页条数
 
 // ── ASIN Report 状态 ──
 let arSelAsins = [];
