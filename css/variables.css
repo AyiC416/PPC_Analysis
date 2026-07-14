@@ -1,0 +1,68 @@
+/* ════════════════════════════════════════════
+   Theme Variables & Root Styles
+   ════════════════════════════════════════════ */
+
+/* ── Google Fonts ── */
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@400;600;700;800&display=swap');
+
+/* ── Dark Theme ── */
+[data-theme="dark"] {
+  --bg: #0a0c12;
+  --surface: #111420;
+  --surface2: #181c2a;
+  --border: #232840;
+  --border2: #2e3555;
+  --text: #e8eaf6;
+  --text2: #8b92b8;
+  --text3: #4a5280;
+  --card-bg: #111420;
+  --input-bg: #181c2a;
+  --shadow: rgba(0,0,0,0.4);
+}
+
+/* ── Light Theme ── */
+[data-theme="light"] {
+  --bg: #f4f6fb;
+  --surface: #ffffff;
+  --surface2: #f0f3fa;
+  --border: #dde2f0;
+  --border2: #c8d0e8;
+  --text: #1a1e35;
+  --text2: #4a5280;
+  --text3: #8892b8;
+  --card-bg: #ffffff;
+  --input-bg: #f4f6fb;
+  --shadow: rgba(100,120,200,0.1);
+}
+
+/* ── Accent Colors ── */
+:root {
+  --accent: #5b7fff;
+  --accent2: #7c3aed;
+  --green: #10b981;
+  --yellow: #f59e0b;
+  --red: #ef4444;
+  --pink: #ec4899;
+  --mono: 'DM Mono', monospace;
+  --sans: 'Sora', sans-serif;
+}
+
+/* ── Reset ── */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 13px;
+  transition: background 0.2s, color 0.2s;
+}
+
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }

@@ -1,0 +1,14 @@
+/* ════════════════════════════════════════════
+   Responsive Media Queries
+   ════════════════════════════════════════════ */
+
+@media (max-width: 860px) {
+  .sidebar { display: none; }
+  .kw-mets { display: none; }
+  .two-col,
+  .asin-row,
+  .place-grid,
+  .report-grid {
+    grid-template-columns: 1fr;
+  }
+}

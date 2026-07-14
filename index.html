@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Amazon PPC 广告诊断工具 v2.0 | 五报表联合分析</title>
+
+    <!-- ═══════════ CSS ═══════════ -->
+    <link rel="stylesheet" href="css/variables.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+
+    <!-- ═══════════ External Libraries ═══════════ -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  </head>
+  <body>
+    <!-- TOAST -->
+    <div class="toast" id="toast"></div>
+
+    <!-- WELCOME OVERLAY -->
+    <div
+      id="welcome-overlay"
+      style="
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(4px);
+      "
+    >
+      <div
+        style="
+          background: var(--surface);
+          border: 1px solid var(--border2);
+          border-radius: 16px;
+          padding: 32px 36px;
+          max-width: 540px;
+          width: 94vw;
+          text-align: center;
+          box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+        "
+      >
+        <div style="font-size: 40px; margin-bottom: 14px">🔬</div>
+        <div style="font-size: 20px; font-weight: 800; margin-bottom: 6px">
+          Amazon PPC 广告诊断工具
+        </div>
+        <div
+          style="
+            font-size: 11px;
+            color: var(--accent);
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+          "
+        >
+          v2.0 · 五报表联合分析 · 完全本地运行
+        </div>
+        <div
+          style="
+            background: var(--surface2);
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            text-align: left;
+          "
+        >
+          <div
+            style="
+              font-size: 11px;
+              font-weight: 700;
+              color: var(--text3);
+              text-transform: uppercase;
+              letter-spacing: 0.5px;
+              margin-bottom: 9px;
+            "
+          >
+            ✨ 主要功能
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px">
+            <div style="font-size: 11px; color: var(--text2); padding: 4px 0">
+              📊 五报表联合分析
+            </div>
+            <div style="font-size: 11px; color: var(--text2); padding: 4px 0">
+              🏷 三维智能词标签
+            </div>
+            <div style="font-size: 11px; color: var(--text2); padding: 4px 0">
+              🔬 ASIN搜索词报告
+            </div>
+            <div style="font-size: 11px; color: var(--text2); padding: 4px 0">
+              🚫 否定词跨活动汇总
+            </div>
+            <div style="font-size: 11px; color: var(--text2); padding: 4px 0">
+              📍 广告位深度分析
+            </div>
+            <div style="font-size: 11px; color: var(--text2); padding: 4px 0">
+              💰 预算利用率诊断
+            </div>
+            <div style="font-size: 11px; color: var(--text2); padding: 4px 0">
+              ⚙️ 自定义分析阈值
+            </div>
+            <div style="font-size: 11px; color: var(--text2); padding: 4px 0">
+              🤖 多平台AI接入
+            </div>
+          </div>
+        </div>
+        <div
+          style="
+            background: var(--surface2);
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            text-align: left;
+          "
+        >
+          <div
+            style="
+              font-size: 11px;
+              font-weight: 700;
+              color: var(--text3);
+              text-transform: uppercase;
+              letter-spacing: 0.5px;
+              margin-bottom: 8px;
+            "
+          >
+            📂 使用方式
+          </div>
+          <div style="font-size: 11px; color: var(--text2); line-height: 1.9">
+            1. 从亚马逊广告后台下载这5种报表：搜索词 / 投放 / 推广的商品 / 预算
+            / 广告位<br />
+            2. 点击右上角「上传报表」，<b>支持同时多选</b><br />
+            3. 自动识别报表类型，无需改文件名<br />
+            4. 支持 🇺🇸美国 🇩🇪德国 🇬🇧英国 等多站点
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <button
+            onclick="closeWelcome()"
+            style="
+              background: linear-gradient(
+                135deg,
+                var(--accent),
+                var(--accent2)
+              );
+              color: #fff;
+              border: none;
+              border-radius: 8px;
+              padding: 11px;
+              font-size: 13px;
+              font-weight: 700;
+              cursor: pointer;
+              font-family: var(--sans);
+            "
+          >
+            开始使用 →
+          </button>
+          <div style="font-size: 10px; color: var(--text3)">
+            所有数据完全在本地浏览器处理，不上传任何服务器
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div
+      id="settings-overlay"
+      onclick="hideSettings()"
+      style="
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 500;
+        backdrop-filter: blur(2px);
+      "
+    ></div>
+    <div
+      id="settings-modal"
+      style="
+        display: none;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 501;
+        background: var(--surface);
+        border: 1px solid var(--border2);
+        border-radius: 14px;
+        padding: 22px 24px;
+        width: 480px;
+        max-width: 94vw;
+        max-height: 85vh;
+        overflow-y: auto;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+      "
+    >
+      <div
+        style="
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: 18px;
+        "
+      >
+        <div style="font-size: 15px; font-weight: 800">⚙️ 分析设置</div>
+        <button
+          onclick="hideSettings()"
+          style="
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--text3);
+            border-radius: 5px;
+            padding: 3px 9px;
+            cursor: pointer;
+            font-family: var(--sans);
+          "
+        >
+          ✕ 关闭
+        </button>
+      </div>
+      <div id="settings-body"></div>
+      <div
+        style="
+          display: flex;
+          gap: 8px;
+          margin-top: 18px;
+          padding-top: 14px;
+          border-top: 1px solid var(--border);
+        "
+      >
+        <button
+          onclick="applySettings()"
+          style="
+            flex: 1;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 7px;
+            padding: 9px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: var(--sans);
+          "
+        >
+          ✓ 应用并重新分析
+        </button>
+        <button
+          onclick="resetSettings()"
+          style="
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--text3);
+            border-radius: 7px;
+            padding: 9px 14px;
+            font-size: 11px;
+            cursor: pointer;
+            font-family: var(--sans);
+          "
+        >
+          重置默认
+        </button>
+      </div>
+    </div>
+
+    <!-- HEADER -->
+    <div class="hdr">
+      <div class="hdr-logo">
+        🔬 <em>Amazon</em> PPC诊断<span>v2.0 · 五报表联合分析</span>
+      </div>
+      <nav class="hdr-nav">
+        <button class="hdr-tab on" onclick="showTab('action', this)">
+          ⚡ 清单
+        </button>
+        <button class="hdr-tab" onclick="showTab('overview', this)">
+          📊 总览
+        </button>
+        <button class="hdr-tab" onclick="showTab('campaigns', this)">
+          🏕 活动
+        </button>
+        <button class="hdr-tab" onclick="showTab('keywords', this)">
+          🔍 搜索词
+        </button>
+        <button class="hdr-tab" onclick="showTab('targeting', this)">
+          🎯 投放
+        </button>
+        <button class="hdr-tab" onclick="showTab('asinreport', this)">
+          🔬 ASIN报告
+        </button>
+        <button class="hdr-tab" onclick="showTab('asin', this)">📦 商品</button>
+        <button class="hdr-tab" onclick="showTab('budget', this)">
+          💰 预算
+        </button>
+        <button class="hdr-tab" onclick="showTab('placement', this)">
+          📍 广告位
+        </button>
+        <button class="hdr-tab" onclick="showTab('ai', this)">🤖 AI分析</button>
+      </nav>
+      <div class="hdr-right">
+        <div id="site-switcher" style="display: flex; gap: 3px"></div>
+        <button class="theme-btn" onclick="toggleTheme()" id="theme-btn">
+          🌙
+        </button>
+        <button class="theme-btn" onclick="showSettings()" title="设置阈值">
+          ⚙️
+        </button>
+        <button
+          class="upload-btn"
+          onclick="document.getElementById('fileInput').click()"
+        >
+          📂 上传报表
+        </button>
+        <input
+          type="file"
+          id="fileInput"
+          accept=".xlsx,.xls,.csv"
+          multiple
+          style="display: none"
+          onchange="handleFiles(event)"
+        />
+      </div>
+    </div>
+
+    <!-- BODY LAYOUT -->
+    <div class="layout">
+      <div class="sidebar">
+        <div id="sb-report-status" style="padding: 10px 14px 0"></div>
+        <div class="sb-sec">广告活动</div>
+        <div id="sb-camps"></div>
+      </div>
+      <div class="content">
+        <!-- Action Tab -->
+        <div id="tab-action">
+          <div id="upload-area">
+            <div
+              class="drop-zone"
+              id="dropZone"
+              ondragover="
+                event.preventDefault();
+                this.classList.add('drag');
+              "
+              ondragleave="this.classList.remove('drag')"
+              ondrop="handleDrop(event)"
+              onclick="document.getElementById('fileInput').click()"
+            >
+              <div class="dz-icon">📊</div>
+              <h2>上传亚马逊广告报表</h2>
+              <p>
+                支持同时选择多个文件 · 自动识别报表类型 · 无需按特定顺序<br />文件名随意，不需要改名，直接从后台下载后上传即可
+              </p>
+              <div class="dz-hint">
+                <span class="dz-tag">📋 搜索词报告</span>
+                <span class="dz-tag">🎯 投放报告</span>
+                <span class="dz-tag">📦 推广商品报告</span>
+                <span class="dz-tag">💰 预算报告</span>
+                <span class="dz-tag">📍 广告位报告</span>
+              </div>
+              <p style="margin-top: 12px; font-size: 11px">
+                点击选择文件，或拖拽到此处 · 数据完全本地处理
+              </p>
+            </div>
+            <div class="report-grid">
+              <div
+                class="report-card"
+                id="rc-kw"
+                onclick="document.getElementById('fileInput').click()"
+              >
+                <div class="rc-icon">📋</div>
+                <div class="rc-name">搜索词报告</div>
+                <div class="rc-status">未上传</div>
+              </div>
+              <div
+                class="report-card"
+                id="rc-tgt"
+                onclick="document.getElementById('fileInput').click()"
+              >
+                <div class="rc-icon">🎯</div>
+                <div class="rc-name">投放报告</div>
+                <div class="rc-status">未上传</div>
+              </div>
+              <div
+                class="report-card"
+                id="rc-asin"
+                onclick="document.getElementById('fileInput').click()"
+              >
+                <div class="rc-icon">📦</div>
+                <div class="rc-name">推广商品报告</div>
+                <div class="rc-status">未上传</div>
+              </div>
+              <div
+                class="report-card"
+                id="rc-budget"
+                onclick="document.getElementById('fileInput').click()"
+              >
+                <div class="rc-icon">💰</div>
+                <div class="rc-name">预算报告</div>
+                <div class="rc-status">未上传</div>
+              </div>
+              <div
+                class="report-card"
+                id="rc-place"
+                onclick="document.getElementById('fileInput').click()"
+              >
+                <div class="rc-icon">📍</div>
+                <div class="rc-name">广告位报告</div>
+                <div class="rc-status">未上传</div>
+              </div>
+            </div>
+          </div>
+          <div id="action-content" style="display: none"></div>
+          <div
+            id="negation-section"
+            style="display: none; margin-top: 20px"
+          ></div>
+        </div>
+
+        <div id="tab-overview" style="display: none">
+          <div id="overview-content"></div>
+        </div>
+        <div id="tab-campaigns" style="display: none">
+          <div id="camps-content"></div>
+        </div>
+        <div id="tab-keywords" style="display: none">
+          <div id="kw-content"></div>
+        </div>
+        <div id="tab-targeting" style="display: none">
+          <div id="tgt-content">
+            <div class="empty">
+              <div class="ei">🎯</div>
+              请先上传投放报表
+            </div>
+          </div>
+        </div>
+        <div id="tab-asinreport" style="display: none">
+          <div id="asinreport-content">
+            <div class="empty">
+              <div class="ei">🔬</div>
+              请先上传搜索词报表 + 推广商品报表
+            </div>
+          </div>
+        </div>
+        <div id="tab-asin" style="display: none">
+          <div id="asin-content">
+            <div class="empty">
+              <div class="ei">📦</div>
+              请先上传推广商品报表
+            </div>
+          </div>
+        </div>
+        <div id="tab-budget" style="display: none">
+          <div id="budget-content">
+            <div class="empty">
+              <div class="ei">💰</div>
+              请先上传预算报表
+            </div>
+          </div>
+        </div>
+        <div id="tab-placement" style="display: none">
+          <div id="place-content">
+            <div class="empty">
+              <div class="ei">📍</div>
+              请先上传广告位报表
+            </div>
+          </div>
+        </div>
+        <div id="tab-ai" style="display: none"><div id="ai-content"></div></div>
+      </div>
+    </div>
+
+    <!-- ABOUT BAR -->
+    <div
+      style="
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 4px 16px;
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        z-index: 100;
+        font-size: 10px;
+        color: var(--text3);
+      "
+    >
+      <span
+        >🔬 Amazon PPC 广告诊断工具 By NeverMore
+        <span style="color: var(--accent); font-weight: 700"> v2.0</span></span
+      >
+      <span style="display: flex; gap: 14px; align-items: center">
+        <span>完全本地运行 · 数据不上传</span>
+        <span>支持 🇺🇸🇩🇪🇬🇧🇫🇷🇯🇵🇨🇦 多站点</span>
+        <button
+          onclick="
+            document.getElementById('welcome-overlay').style.display = 'flex'
+          "
+          style="
+            background: transparent;
+            border: none;
+            color: var(--accent);
+            cursor: pointer;
+            font-size: 10px;
+            font-family: var(--sans);
+            padding: 0;
+          "
+        >
+          使用说明
+        </button>
+      </span>
+    </div>
+
+    <!-- ═══════════ JavaScript Modules ═══════════
+     加载顺序很重要！按依赖关系排列 -->
+    <script src="js/core/constants.js"></script>
+    <script src="js/core/utils.js"></script>
+    <script src="js/core/state.js"></script>
+    <script src="js/engine/diagnose.js"></script>
+    <script src="js/parsers/report-parsers.js"></script>
+    <script src="js/handlers/file-handler.js"></script>
+    <script src="js/ai/ai-module.js"></script>
+    <script src="js/features/features.js"></script>
+    <script src="js/tabs/navigation.js"></script>
+    <script src="js/tabs/camp-advisor.js"></script>
+    <script src="js/tabs/tabs-main.js"></script>
+    <script src="js/tabs/tabs-keywords.js"></script>
+    <script src="js/tabs/tabs-extra.js"></script>
+
+    <!-- ═══════════ Initialization ═══════════ -->
+    <script>
+      updateReportCards();
+      checkWelcome();
+    </script>
+  </body>
+</html>
