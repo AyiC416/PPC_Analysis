@@ -5,15 +5,26 @@
 // ════════════════ TARGETING TAB ══════════════
 function renderTgtTab() {
   if (!DB.tgt) return;
-  const auto = DB.tgt.filter(function (t) {
+  let auto = DB.tgt.filter(function (t) {
     return t.isAuto;
   });
-  const asinT = DB.tgt.filter(function (t) {
+  let asinT = DB.tgt.filter(function (t) {
     return t.isAsin;
   });
-  const manual = DB.tgt.filter(function (t) {
+  let manual = DB.tgt.filter(function (t) {
     return !t.isAuto && !t.isAsin;
   });
+  if (tgtTagFilter !== "全部") {
+    auto = auto.filter(function (t) {
+      return t.tag === tgtTagFilter;
+    });
+    asinT = asinT.filter(function (t) {
+      return t.tag === tgtTagFilter;
+    });
+    manual = manual.filter(function (t) {
+      return t.tag === tgtTagFilter;
+    });
+  }
 
   var rowH = function (t) {
     const av = t.acos <= 0 ? "—" : t.acos > 9 ? "∞" : P(t.acos);
@@ -71,6 +82,29 @@ function renderTgtTab() {
 
   document.getElementById("tgt-content").innerHTML =
     '<div class="sec-title">🎯 投放分析</div><div class="sec-sub">你设置的投放目标表现对比</div>' +
+    '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px">' +
+    [
+      "全部",
+      "🔥 高效",
+      "✅ 良好",
+      "🔴 亏损",
+      "👁 待观察",
+      "💸 白耗",
+      "⚪ 无花费",
+    ]
+      .map(function (tag) {
+        return (
+          '<button class="fpill ' +
+          (tgtTagFilter === tag ? "on" : "") +
+          '" onclick="tgtTagFilter=\'' +
+          tag +
+          "';renderTgtTab()\">" +
+          tag +
+          "</button>"
+        );
+      })
+      .join("") +
+    "</div>" +
     secH("🤖 自动投放类型", auto) +
     secH("📦 ASIN/类目定向", asinT) +
     secH("🔑 手动关键词投放", manual);
