@@ -470,8 +470,9 @@ function buildAsinKwData() {
     return a.asin;
   });
   ASIN_LIST.forEach(function (asin) {
+    var asinInfo = (DB.asin.items || []).find(function (x) { return x.asin === asin; });
     result[asin] = {
-      summary: { spend: 0, clicks: 0, impressions: 0, orders: 0, sales: 0 },
+      summary: { spend: 0, clicks: 0, impressions: 0, orders: 0, sales: 0, parent: asinInfo ? asinInfo.parent : asin },
       kwMap: {},
     };
   });
@@ -581,11 +582,12 @@ function renderAsinReport() {
     .filter(function (a) {
       return a.data;
     });
+  window._asinListAll = asinList.map(function (a) { return a.asin; }); // 供全选/反选使用
 
-  if (!arSelAsins.length)
-    arSelAsins = asinList.map(function (a) {
-      return a.asin;
-    });
+  // 首次加载时默认全选
+  if (!window._asinListAll) {
+    arSelAsins = asinList.map(function (a) { return a.asin; });
+  }
   const selList = asinList.filter(function (a) {
     return arSelAsins.includes(a.asin);
   });
@@ -707,6 +709,14 @@ function renderAsinReport() {
     return sortAsc ? -v : v;
   });
 
+  // ── 分页 ──
+  var RPAGE = 50;
+  var rTotalPages = Math.ceil(filtered.length / RPAGE) || 1;
+  var rTotalCount = filtered.length;
+  if (arReportPage > rTotalPages) arReportPage = rTotalPages;
+  if (arReportPage < 1) arReportPage = 1;
+  var pageFiltered = filtered.slice((arReportPage - 1) * RPAGE, arReportPage * RPAGE);
+
   const allTags = ["全部"].concat(
     Array.from(
       new Set(
@@ -719,68 +729,68 @@ function renderAsinReport() {
 
   document.getElementById("asinreport-content").innerHTML =
     '<div class="sec-title">🔬 ASIN 搜索词报告</div>' +
-    '<div class="sec-sub">选择一个或多个ASIN，查看其跑出的全部搜索词 · 汇总 + 明细</div>' +
+    '<div class="sec-sub">选择一个或多个ASIN，查看其跑出的全部搜索词 · 汇总 + 明细 · 按父ASIN分组</div>' +
+    // ── ASIN选择区：折叠树 ──
     '<div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:14px">' +
     '<div style="display:flex;align-items:center;gap:8px;margin-bottom:9px"><span style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:0.7px;text-transform:uppercase">选择 ASIN</span>' +
     '<div style="display:flex;gap:4px;margin-left:auto">' +
-    '<button onclick="arSelAsins=' +
-    JSON.stringify(
-      asinList.map(function (a) {
-        return a.asin;
-      }),
-    ) +
-    ';renderAsinReport()" style="font-size:9px;font-weight:700;padding:2px 8px;border-radius:4px;border:1px solid var(--border2);background:' +
-    (arSelAsins.length === asinList.length
-      ? "var(--accent)"
-      : "var(--surface2)") +
-    ";color:" +
-    (arSelAsins.length === asinList.length ? "#fff" : "var(--text3)") +
+    '<button onclick="arSelectAll()" style="font-size:9px;font-weight:700;padding:2px 8px;border-radius:4px;border:1px solid var(--border2);background:' +
+    (arSelAsins.length === asinList.length ? "var(--accent)" : "var(--surface2)") +
+    ";color:" + (arSelAsins.length === asinList.length ? "#fff" : "var(--text3)") +
     ';cursor:pointer;font-family:var(--sans)">全选</button>' +
-    '<button onclick="arInvertSel(' +
-    JSON.stringify(
-      asinList.map(function (a) {
-        return a.asin;
-      }),
-    ) +
-    ')" style="font-size:9px;font-weight:700;padding:2px 8px;border-radius:4px;border:1px solid var(--border2);background:var(--surface2);color:var(--text3);cursor:pointer;font-family:var(--sans)">反选</button></div></div>' +
-    '<div style="display:flex;gap:7px;flex-wrap:wrap">' +
-    asinList
-      .map(function (a) {
-        const on = arSelAsins.includes(a.asin);
-        const s = a.data.summary;
-        return (
-          "<button onclick=\"arToggleSel('" +
-          a.asin +
-          '\')" style="display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:20px;border:1.5px solid ' +
-          (on ? a.color : "var(--border2)") +
-          ";background:" +
-          (on ? a.color + "18" : "var(--surface2)") +
-          ';cursor:pointer;font-family:var(--sans);transition:all 0.12s">' +
-          '<span style="width:7px;height:7px;border-radius:50%;background:' +
-          a.color +
-          ';flex-shrink:0"></span>' +
-          '<div style="text-align:left"><div style="font-size:11px;font-weight:700;color:' +
-          (on ? a.color : "var(--text2)") +
-          '">' +
-          (a.sku.length > 20 ? a.sku.substring(0, 20) + "…" : a.sku) +
-          "</div>" +
-          '<div style="font-size:9px;font-family:var(--mono);color:' +
-          (on ? a.color + "aa" : "var(--text3)") +
-          '">' +
-          a.asin +
-          " · " +
-          (a.data.summary.kwCount || 0) +
-          "词 · ACOS " +
-          (s.acos > 9 ? "∞" : P(s.acos)) +
-          "</div></div>" +
-          (on
-            ? '<span style="font-size:10px;color:' + a.color + '">✓</span>'
-            : "") +
-          "</button>"
-        );
-      })
-      .join("") +
-    "</div></div>" +
+    '<button onclick="arInvertAll()" style="font-size:9px;font-weight:700;padding:2px 8px;border-radius:4px;border:1px solid var(--border2);background:var(--surface2);color:var(--text3);cursor:pointer;font-family:var(--sans)">反选</button></div></div>' +
+    // ── 按父ASIN分组 ──
+    (function () {
+      var parents = {};
+      asinList.forEach(function (a) {
+        var p = (a.data.summary.parent || a.asin);
+        if (!parents[p]) parents[p] = { asin: p, children: [], totalSpend: 0, totalSales: 0, totalOrders: 0, selCount: 0, totalCount: 0 };
+        parents[p].children.push(a);
+        var s = a.data.summary;
+        parents[p].totalSpend += s.spend || 0;
+        parents[p].totalSales += s.sales || 0;
+        parents[p].totalOrders += s.orders || 0;
+        parents[p].totalCount++;
+        if (arSelAsins.includes(a.asin)) parents[p].selCount++;
+      });
+      var parentList = Object.values(parents).sort(function (a, b) { return b.totalSpend - a.totalSpend; });
+      var h = '<div style="max-height:360px;overflow-y:auto;border:1px solid var(--border);border-radius:8px">';
+      parentList.forEach(function (p) {
+        var expanded = arExpandedParents[p.asin] === true; // 默认折叠
+        var allSel = p.selCount === p.totalCount && p.totalCount > 0;
+        h += '<div style="border-bottom:1px solid var(--border)">' +
+          '<div onclick="arExpandedParents[\'' + p.asin + '\']=' + (!expanded) + ';renderAsinReport()" style="display:flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;background:var(--surface2);font-size:11px;font-weight:700;color:var(--text2)">' +
+          '<span style="font-size:10px;width:16px">' + (expanded ? '▼' : '▶') + '</span>' +
+          '<span style="flex:1;font-family:var(--mono);font-size:11px">' + p.asin + '</span>' +
+          '<span style="font-size:10px;color:var(--text3);margin-right:8px">' + p.totalCount + '个子ASIN</span>' +
+          '<span style="font-size:10px;color:var(--red);font-family:var(--mono);margin-right:8px">' + M(p.totalSpend) + '</span>' +
+          '<span style="font-size:10px;color:var(--green);font-family:var(--mono)">' + M(p.totalSales) + '</span>' +
+          '</div>';
+        if (expanded) {
+          h += '<div style="padding:4px 8px 4px 32px">';
+          p.children.forEach(function (a) {
+            var on = arSelAsins.includes(a.asin);
+            var s = a.data.summary;
+            var acosV = s.acos > 9 ? '∞' : P(s.acos);
+            h += '<div onclick="arToggleSel(\'' + a.asin + '\')" style="display:flex;align-items:center;gap:8px;padding:5px 8px;cursor:pointer;border-radius:5px;margin-bottom:2px;' +
+              (on ? 'background:' + a.color + '12;border:1px solid ' + a.color + '30;' : 'border:1px solid transparent;') + '">' +
+              '<input type="checkbox" ' + (on ? 'checked' : '') + ' style="pointer-events:none;accent-color:' + a.color + '">' +
+              '<span style="width:6px;height:6px;border-radius:50%;background:' + a.color + ';flex-shrink:0"></span>' +
+              '<span style="flex:1;min-width:0;font-size:11px;font-weight:600;color:' + (on ? a.color : 'var(--text)') + ';overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (a.sku.length > 22 ? a.sku.substring(0, 22) + '…' : a.sku) + '</span>' +
+              '<span style="font-family:var(--mono);font-size:10px;color:var(--text3);min-width:80px;text-align:right">' + a.asin.substring(0, 10) + '</span>' +
+              '<span style="font-family:var(--mono);font-size:10px;color:var(--red);min-width:52px;text-align:right">' + M(s.spend) + '</span>' +
+              '<span style="font-family:var(--mono);font-size:10px;color:var(--green);min-width:52px;text-align:right">' + M(s.sales) + '</span>' +
+              '<span style="font-family:var(--mono);font-size:10px;color:' + AC(s.acos) + ';min-width:42px;text-align:right;font-weight:700">' + acosV + '</span>' +
+              '<span style="font-family:var(--mono);font-size:10px;color:var(--accent);min-width:28px;text-align:right">' + s.orders + '</span>' +
+              '</div>';
+          });
+          h += '</div>';
+        }
+        h += '</div>';
+      });
+      h += '</div>';
+      return h;
+    })() + '</div>' +
     '<div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px">' +
     '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px">' +
     [
@@ -817,7 +827,7 @@ function renderAsinReport() {
     '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px">' +
     '<input id="ar-q" type="text" placeholder="🔍 搜索词..." value="' +
     arKwQ +
-    '" oninput="arKwQ=this.value;arExpIdx=null;renderAsinReport()" style="background:var(--input-bg);border:1px solid var(--border2);color:var(--text);border-radius:5px;padding:4px 9px;font-size:11px;outline:none;font-family:var(--sans);width:140px">' +
+    '" onchange="arKwQ=this.value;arExpIdx=null;arReportPage=1;renderAsinReport()" style="background:var(--input-bg);border:1px solid var(--border2);color:var(--text);border-radius:5px;padding:4px 9px;font-size:11px;outline:none;font-family:var(--sans);width:140px">' +
     '<select id="ar-sort" onchange="arKwSort=this.value;arExpIdx=null;renderAsinReport()" style="background:var(--input-bg);border:1px solid var(--border2);color:var(--text);border-radius:5px;padding:4px 8px;font-size:11px;outline:none;font-family:var(--sans)">' +
     [
       ["spend", "按花费↓"],
@@ -859,7 +869,7 @@ function renderAsinReport() {
       })
       .join("") +
     "</div>" +
-    (filtered.length === 0
+    (pageFiltered.length === 0
       ? '<div style="text-align:center;padding:30px;color:var(--text3)">没有匹配的搜索词</div>'
       : '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:11px" id="ar-table"><thead><tr style="border-bottom:2px solid var(--border);background:var(--surface)">' +
         [
@@ -897,7 +907,7 @@ function renderAsinReport() {
           })
           .join("") +
         "</tr></thead><tbody>" +
-        filtered
+        pageFiltered
           .map(function (k, i) {
             var av = k.acos <= 0 ? "—" : k.acos > 9 ? "∞" : P(k.acos);
             var isExp = arExpIdx === i;
@@ -1005,7 +1015,24 @@ function renderAsinReport() {
             );
           })
           .join("") +
-        "</tbody></table></div>") +
+        "</tbody></table></div>" +
+        // ── ASIN报告分页条 ──
+        (rTotalPages <= 1
+          ? ""
+          : '<div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px">' +
+            '<span style="font-size:10px;color:var(--text3);margin-right:8px">共 ' + rTotalCount + ' 条 / ' + rTotalPages + ' 页</span>' +
+            '<button onclick="arReportPage=' + (arReportPage - 1) + ';arExpIdx=null;renderAsinReport()" ' +
+            (arReportPage <= 1 ? "disabled" : "") +
+            ' style="padding:3px 10px;border:1px solid var(--border2);background:var(--surface2);color:' +
+            (arReportPage <= 1 ? "var(--text3)" : "var(--accent)") +
+            ';border-radius:4px;cursor:pointer;font-size:11px;font-family:var(--sans)">◀ 上一页</button>' +
+            '<span style="font-size:11px;color:var(--text2);margin:0 8px;font-family:var(--mono)">' + arReportPage + ' / ' + rTotalPages + '</span>' +
+            '<button onclick="arReportPage=' + (arReportPage + 1) + ';arExpIdx=null;renderAsinReport()" ' +
+            (arReportPage >= rTotalPages ? "disabled" : "") +
+            ' style="padding:3px 10px;border:1px solid var(--border2);background:var(--surface2);color:' +
+            (arReportPage >= rTotalPages ? "var(--text3)" : "var(--accent)") +
+            ';border-radius:4px;cursor:pointer;font-size:11px;font-family:var(--sans)">下一页 ▶</button>' +
+            '</div>')) +
     "</div>";
 }
 
@@ -1021,6 +1048,16 @@ function arInvertSel(all) {
     return !arSelAsins.includes(a);
   });
   arExpIdx = null;
+  renderAsinReport();
+}
+function arSelectAll() {
+  arSelAsins = window._asinListAll.slice();
+  arExpIdx = null; arReportPage = 1;
+  renderAsinReport();
+}
+function arInvertAll() {
+  arSelAsins = window._asinListAll.filter(function (a) { return !arSelAsins.includes(a); });
+  arExpIdx = null; arReportPage = 1;
   renderAsinReport();
 }
 function arSortByCol(key) {

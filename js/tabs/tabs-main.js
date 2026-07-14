@@ -488,32 +488,9 @@ function renderOverview() {
       })
       .join("") +
     "</div>" +
-    (DB.asin
-      ? '<div style="font-size:12px;font-weight:700;margin-bottom:9px">商品表现</div><div class="asin-row">' +
-        DB.asin.items
-          .map(function (a) {
-            return (
-              '<div class="asin-card"><div class="asin-code">' +
-              a.asin +
-              '</div><div class="asin-sku">' +
-              a.sku +
-              '</div><div class="asin-stat-grid"><div class="asin-stat"><div class="asl">花费</div><div class="asv" style="color:var(--red)">' +
-              M(a.spend) +
-              '</div></div><div class="asin-stat"><div class="asl">销售额</div><div class="asv" style="color:var(--green)">' +
-              M(a.sales) +
-              '</div></div><div class="asin-stat"><div class="asl">ACOS</div><div class="asv" style="color:' +
-              AC(a.acos) +
-              '">' +
-              (a.acos > 9 ? "∞" : P(a.acos)) +
-              '</div></div><div class="asin-stat"><div class="asl">订单</div><div class="asv" style="color:var(--accent)">' +
-              a.orders +
-              "</div></div></div></div>"
-            );
-          })
-          .join("") +
-        "</div>"
-      : "") +
+    // ── 广告活动概览（可滚动） ──
     '<div style="font-size:12px;font-weight:700;margin-bottom:9px">广告活动概览</div>' +
+    '<div style="max-height:500px;overflow-y:auto;margin-bottom:18px;border:1px solid var(--border);border-radius:8px;padding:8px">' +
     camps
       .map(function (c) {
         const s = c.stats,
@@ -559,7 +536,35 @@ function renderOverview() {
           '\')" style="background:rgba(91,127,255,0.12);border:1px solid rgba(91,127,255,0.25);color:var(--accent);border-radius:5px;padding:4px 9px;font-size:10px;font-weight:600;cursor:pointer;font-family:var(--sans)">详情→</button></div></div></div>'
         );
       })
-      .join("");
+      .join("") +
+    '</div>' +
+    // ── 商品表现（可滚动） ──
+    (DB.asin
+      ? '<div style="font-size:12px;font-weight:700;margin-bottom:9px">商品表现</div>' +
+        '<div class="asin-row" style="max-height:400px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:8px">' +
+        DB.asin.items
+          .map(function (a) {
+            return (
+              '<div class="asin-card"><div class="asin-code">' +
+              a.asin +
+              '</div><div class="asin-sku">' +
+              a.sku +
+              '</div><div class="asin-stat-grid"><div class="asin-stat"><div class="asl">花费</div><div class="asv" style="color:var(--red)">' +
+              M(a.spend) +
+              '</div></div><div class="asin-stat"><div class="asl">销售额</div><div class="asv" style="color:var(--green)">' +
+              M(a.sales) +
+              '</div></div><div class="asin-stat"><div class="asl">ACOS</div><div class="asv" style="color:' +
+              AC(a.acos) +
+              '">' +
+              (a.acos > 9 ? "∞" : P(a.acos)) +
+              '</div></div><div class="asin-stat"><div class="asl">订单</div><div class="asv" style="color:var(--accent)">' +
+              a.orders +
+              "</div></div></div></div>"
+            );
+          })
+          .join("") +
+        "</div>"
+      : "");
 }
 
 // ════════════════ CAMPAIGNS TAB ══════════════

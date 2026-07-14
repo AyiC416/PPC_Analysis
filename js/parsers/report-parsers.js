@@ -306,6 +306,7 @@ function parseAsin(rows) {
     camp: getIdx(H, ["广告活动名称"]),
     asin: getIdx(H, ["推广的商品编号"]),
     sku: getIdx(H, ["推广的商品 SKU-Advertised product SKU"]),
+    parent: getIdx(H, ["推广的商品父级编号", "父ASIN"]),
     imp: getIdx(H, ["展示量"]),
     clk: getIdx(H, ["点击量"]),
     spd: getIdx(H, ["花费", "总成本"]),
@@ -319,6 +320,7 @@ function parseAsin(rows) {
     const asin = String(r[C.asin] || "").trim();
     const sku = String(r[C.sku] || "").trim();
     const camp = String(r[C.camp] || "").trim();
+    const parent = String(r[C.parent] || "").trim() || asin; // 父ASIN，没有则用子ASIN自身
     if (!asin) continue;
     if (camp) {
       if (!rawCampAsin[camp]) rawCampAsin[camp] = [];
@@ -328,6 +330,7 @@ function parseAsin(rows) {
       agg[asin] = {
         asin: asin,
         sku: sku,
+        parent: parent,
         camps: new Set(),
         impressions: 0,
         clicks: 0,
